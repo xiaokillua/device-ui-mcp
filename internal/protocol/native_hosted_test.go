@@ -18,7 +18,7 @@ import (
 func TestHostedNativeForm(t *testing.T) {
 	platform := os.Getenv("DEVICE_UI_NATIVE")
 	if platform == "" {
-		t.Skip("opt-in Windows or iPhone simulator native fixture")
+		t.Skip("opt-in Windows or Apple simulator native fixture")
 	}
 	s := state.Store{Dir: t.TempDir()}
 	d := state.DeviceConfig{ID: "fixture", Name: "Native form", Driver: platform}

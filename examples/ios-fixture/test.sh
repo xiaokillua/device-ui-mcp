@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
-root="$RUNNER_TEMP/native-iphone"
+root="$RUNNER_TEMP/native-apple"
 mkdir -p "$root/Records.app"
 export APPIUM_HOME="$root/appium-home"
 xcodebuild -version
-sim=$(xcrun simctl list devices available -j | jq -er '
+sim=$(xcrun simctl list devices available -j | jq -er --arg model "${NATIVE_SIM_MODEL:-iPhone 17}" '
   [.devices | to_entries[] | select(.key | contains("SimRuntime.iOS-")) |
-   .key as $os | .value[] | select(.name == "iPhone 17") | {os:$os, name, udid}] |
+   .key as $os | .value[] | select(.name == $model and .isAvailable == true) | {os:$os, name, udid}] |
    sort_by(.os | split("iOS-")[1] | split("-") | map(tonumber)) | last | select(. != null)')
 export NATIVE_UDID
 NATIVE_UDID=$(jq -r .udid <<<"$sim")

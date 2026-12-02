@@ -7,13 +7,20 @@ on:
         required: true
         type: choice
         default: both
-        options: [both, windows, iphone]
+        options: [both, windows, iphone, ipad, windows-x64]
 permissions:
   contents: read
 jobs:
   windows:
-    if: inputs.platform != 'iphone'
-    runs-on: windows-11-arm
+    if: contains(fromJSON('["both","windows","windows-x64"]'), inputs.platform)
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ fromJSON(inputs.platform == 'windows-x64' && '["win11-x64-on-arm","server-x64"]' || '["win11-arm"]') }}
+    name: Windows / ${{ matrix.target }}
+    runs-on: ${{ matrix.target == 'server-x64' && 'windows-2025' || 'windows-11-arm' }}
+    env:
+      NATIVE_WINDOWS_TARGET: ${{ matrix.target }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
@@ -31,8 +38,9 @@ jobs:
           $p = Start-Process pwsh -WindowStyle Hidden -PassThru -Wait -ArgumentList @('-NoProfile','-File',('"' + $script + '"')) -RedirectStandardOutput $out -RedirectStandardError $err
           Get-Content $out, $err
           exit $p.ExitCode
-  iphone:
-    if: inputs.platform != 'windows'
+  apple:
+    if: contains(fromJSON('["both","iphone","ipad"]'), inputs.platform)
+    name: ${{ inputs.platform == 'ipad' && 'iPad simulator' || 'iPhone simulator' }}
     runs-on: macos-26
     timeout-minutes: 30
     steps:
@@ -42,5 +50,7 @@ jobs:
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
-      - name: Fill, click, read back on an iPhone simulator
+      - name: Fill, click, read back on the selected simulator
+        env:
+          NATIVE_SIM_MODEL: ${{ inputs.platform == 'ipad' && 'iPad (A16)' || 'iPhone 17' }}
         run: bash examples/ios-fixture/test.sh
