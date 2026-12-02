@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root="$RUNNER_TEMP/native-iphone"
+mkdir -p "$root/Records.app"
+export APPIUM_HOME="$root/appium-home"
+xcodebuild -version
+sim=$(xcrun simctl list devices available -j | jq -er '
+  [.devices | to_entries[] | select(.key | contains("SimRuntime.iOS-")) |
+   .key as $os | .value[] | select(.name == "iPhone 17") | {os:$os, name, udid}] |
+   sort_by(.os | split("iOS-")[1] | split("-") | map(tonumber)) | last | select(. != null)')
+export NATIVE_UDID
+NATIVE_UDID=$(jq -r .udid <<<"$sim")
+jq '{os,name}' <<<"$sim"
+server=
+cleanup() {
+  if [[ -n "$server" ]]; then kill "$server" 2>/dev/null || true; fi
+  xcrun simctl shutdown "$NATIVE_UDID" || true
+}
+trap cleanup EXIT
+xcrun simctl boot "$NATIVE_UDID"
+xcrun simctl bootstatus "$NATIVE_UDID" -b
+sdk=$(xcrun --sdk iphonesimulator --show-sdk-path)
+xcrun --sdk iphonesimulator clang -target arm64-apple-ios18.0-simulator -isysroot "$sdk" \
+  -fobjc-arc -framework UIKit -framework Foundation examples/ios-fixture/main.m -o "$root/Records.app/Records"
+cp examples/ios-fixture/Info.plist "$root/Records.app/Info.plist"
+codesign --force --sign - "$root/Records.app"
+xcrun simctl install "$NATIVE_UDID" "$root/Records.app"
+npm install --no-audit --no-fund --prefix "$root/tools" appium@4.0.2
+appium="$root/tools/node_modules/.bin/appium"
+"$appium" driver install --source=npm appium-xcuitest-driver@13.8.5
+project=$(find "$APPIUM_HOME" -type d -name WebDriverAgent.xcodeproj -print -quit)
+test -n "$project"
+xcodebuild -quiet -project "$project" -scheme WebDriverAgentRunner -destination "id=$NATIVE_UDID" \
+  -derivedDataPath "$root/wda" build-for-testing CODE_SIGNING_ALLOWED=NO
+caps=$(jq -cn --arg path "$root/wda" '{"appium:derivedDataPath":$path,"appium:usePrebuiltWDA":true}')
+"$appium" --address 127.0.0.1 --port 4723 --default-capabilities "$caps" > "$root/appium.log" 2>&1 &
+server=$!
+for i in {1..30}; do
+  if curl -fsS http://127.0.0.1:4723/status | jq -e '.value.ready == true' >/dev/null; then break; fi
+  sleep 1
+done
+export DEVICE_UI_NATIVE=ios NATIVE_CLI="$root/device-ui-mcp"
+go build -o "$NATIVE_CLI" ./cmd/device-ui-mcp
+if ! go test ./internal/protocol -run '^TestHostedNativeForm$' -v -count=1 -timeout 4m; then
+  tail -60 "$root/appium.log"
+  exit 1
+fi
