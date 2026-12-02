@@ -1,6 +1,6 @@
 # Device Compatibility / 设备兼容表
 
-Development status as of 2026-12-02. A build verifies compilation. A protocol test verifies the adapter against a simulated driver. Neither certifies hardware or access to a particular app.
+Development status as of 2026-12-03. A build verifies compilation. A protocol test verifies the adapter against a simulated driver. Neither certifies hardware or access to a particular app.
 
 | Target / 设备 | Backend / 接入 | Evidence / 验证 |
 | --- | --- | --- |
@@ -15,7 +15,8 @@ Development status as of 2026-12-02. A build verifies compilation. A protocol te
 | Android phone (physical, Android 11/API 30) and Android 15/API 35 ARM64 emulators | Appium UiAutomator2 with authorized ADB | [USB phone and Pixel Tablet emulator](verification.md#android-on-usb): native text entry, exactly one Save, read-back and stale-control rejection passed. The API 35 phone emulator was previously tested. Physical tablets, foldables and other OS versions remain unverified. |
 | iPhone simulator | XCUITest via Appium on macOS | [iPhone 17, iOS 26.5](https://github.com/xiaokillua/device-ui-mcp/actions/runs/46876839145/job/143445143742): native UIKit entry, one Save, exact saved-label and count read-back passed over MCP stdio. |
 | iPad (A16) simulator | Same adapter | [ARM64-hosted run on iPadOS 26.5](https://github.com/xiaokillua/device-ui-mcp/actions/runs/46893320673/job/143502963132): opened and read the initial form; text entry returned `outcome_unknown`, so the test did not send Save. The [Intel job](https://github.com/xiaokillua/device-ui-mcp/actions/runs/46899311088/job/143524216916) reached its time limit without a verified save. |
-| Physical iPhone / iPad | Same adapter | [Device fixture builds for ARM64](https://github.com/xiaokillua/device-ui-mcp/actions/runs/46898426945/job/143521082412); no signed installation or hardware UI result. [Local signing and test instructions](apple-device.md). |
+| Physical iPad, iPadOS 27.2.1 | Same adapter over USB | [Local hardware test](verification.md#ipad-on-usb): signed UIKit form, exact text entry, one Save and read-back passed. |
+| Physical iPhone | Same adapter | No hardware UI result. The [unsigned device build](https://github.com/xiaokillua/device-ui-mcp/actions/runs/46898426945/job/143521082412) checks compilation only. [Local signing and test instructions](apple-device.md). |
 | Android TV, Google TV, Android-based Fire TV, Wear OS | Android adapter | Experimental. Requires supported debug connectivity and usable app accessibility. TV focus and wear-specific input are unverified. |
 | Apple TV | XCUITest adapter, `tvos` | Simulated transport covered tvOS capabilities and scoped actions. Experimental; TV remote focus and physical hardware remain unverified. |
 | Chromebook / ChromeOS Flex | Linux container apps where available | Limited candidate. ChromeOS system UI is outside the container. |

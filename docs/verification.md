@@ -75,6 +75,17 @@ The CLI was cross-built for macOS, Linux, and Windows on both amd64 and arm64. A
 
 ## Release Gate
 
+### iPad on USB
+
+On 2026-12-03, `TestHostedNativeForm` passed in 20.43 seconds on a physical iPad running iPadOS 27.2.1. The MCP client used stdio; Appium 4.0.2 and XCUITest 13.8.5 controlled the signed Records app over USB. The test first observed `Ready` and `Saves: 0`. It typed `Native 869ab322`, clicked Save once and matched two labels in the resulting UI:
+
+```text
+observed "Saved: Native 869ab322"
+observed "Saves: 1"
+```
+
+The MCP server rejected the click before the control grant and again after the grant was locked. Neither reached the app. This local run was on one iPad, not an iPhone or a simulator. To repeat it, follow the [Apple device guide](apple-device.md).
+
 ### Android on USB
 
 One USB-authorized physical Android 11/API 30 ARM64 phone passed the same MCP stdio checks: denied click, local fixture grant, fill, save, exact read-back (`Saved: Native 49e320f7`, `Saves: 1`) and denied click after lock. The refreshed-button regression passed separately. The APK and the three Appium helper packages absent before that test were removed afterward. No device identifiers or personal app data are included.
@@ -112,6 +123,6 @@ On December 2, 2026, this check passed three consecutive times on an Android 15 
 
 ### Still unverified
 
-Run the record workflow on an unlocked local Windows 11 x64 desktop and the remaining Linux desktop matrix. Investigate the GTK4 toolkit case on a real desktop. Android coverage includes one physical API 30 phone, not physical tablets or foldables. For iPhone and iPad hardware, use the [signable fixture and local device guide](apple-device.md); an unsigned build or simulator result is not a hardware pass. Run at least one paired test with two physical hosts on the private network. Record OS, device class, driver version and client version without publishing device identifiers.
+Run the record workflow on an unlocked local Windows 11 x64 desktop and the remaining Linux desktop matrix. Investigate the GTK4 toolkit case on a real desktop. Android coverage includes one physical API 30 phone, not physical tablets or foldables. A physical iPhone still needs its own run with the [signable fixture and local device guide](apple-device.md); the iPad result does not cover it. Run at least one paired test with two physical hosts on the private network. Record OS, device class, driver version and client version without publishing device identifiers.
 
 For a reproducible comparison, run the same fixture ten times per mode (structured UI versus screenshot-based interaction) on identical devices and models. Record task success, duration, and screenshots per run. Publish real measurements, local packages with SHA-256 checksums, and the completed compatibility matrix with the first stable release.
