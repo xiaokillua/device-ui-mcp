@@ -53,9 +53,17 @@ macOS-to-Ubuntu private TLS also passed with the synthetic device and real macOS
 
 ## Builds And Client Checks
 
+### Hosted native form test
+
+The [native-form workflow](https://github.com/xiaokillua/device-ui-mcp/actions/workflows/native-form.yml) is separate from the synthetic first-connection check. It builds the repository CLI and connects a test client over stdio to `device-ui-mcp serve`. Only a WinForms or UIKit test app is allowlisted. The harness supplies a short grant in its temporary profile; it does not test a human approving a terminal prompt.
+
+The UI must initially show `Ready` and `Saves: 0`. The client calls `set_element_text` with a new random record, calls `click_element` once, then requires two positive `wait_for` results: the exact saved label and `Saves: 1`. The test also expects refusal before the grant and after a device lock. A failure before the last step does not establish that later steps worked. No screenshots or fixed tap coordinates are used.
+
+To repeat, choose **Actions → Native form read-back → Run workflow** on `main`, then select `windows`, `iphone` or `both`. The successful iPhone job used Xcode 26.6, iOS 26.5, Appium 4.0.2 and XCUITest 13.8.5, with the simulator's WebDriverAgent ready on loopback before opening the app. For the Windows result, read the WinForms job log: finding the window by PID and requesting focus did not establish foreground ownership.
+
 The [Verification workflow](https://github.com/xiaokillua/device-ui-mcp/actions/workflows/ci.yml) builds the CLI, initializes a new demo profile and runs the documented doctor command on Windows, macOS and Ubuntu. It checks discovery of all 12 tools and readiness of the synthetic device. This does not exercise the native GUI on those runners.
 
-The CLI was cross-built for macOS, Linux, and Windows on both amd64 and arm64. A cross-build does not validate the system's UI backend. Desktop GUI runs used macOS Apple Silicon and Ubuntu ARM64 X11. Android additionally ran on an API 35 emulator. No Windows desktop, full Xcode/iOS Simulator, or physical Android or iPhone was available for this check. See the [compatibility matrix](compatibility.md).
+The CLI was cross-built for macOS, Linux, and Windows on both amd64 and arm64. A cross-build does not validate the system's UI backend. The initial alpha checks used native macOS Apple Silicon, Ubuntu ARM64 X11, and an Android API 35 emulator. For the subsequent hosted Windows and iPhone attempts, see the [native form checks](../README.md#native-form-checks) and [compatibility matrix](compatibility.md).
 
 - In v0.1.0-alpha.1, Codex CLI App Server listed the synthetic device, found the unique Save button, and was denied before a grant. After a one-minute local grant it filled the Record field, clicked Save and verified the saved label. A click after locking the device was denied again.
 - Hermes CLI discovered all 12 tools from an isolated stdio profile. An earlier run also verified a `list_devices` call through the installed Hermes runtime.
@@ -83,6 +91,6 @@ On December 2, 2026, this check passed three consecutive times on an Android 15 
 
 ### Still unverified
 
-Run the record workflow on Windows 11 and the remaining Linux desktop matrix. Investigate the GTK4 toolkit case on a real desktop. On Android, verify both emulator profiles and a USB-authorized device. On iOS/iPadOS, verify simulators and a trusted, signed iPhone and iPad. Run at least one paired test with two physical hosts on the private network. Record OS, device, driver version and client version with a minimal set of sanitized results.
+Run the record workflow on an unlocked local Windows 11 desktop and the remaining Linux desktop matrix. Investigate the GTK4 toolkit case on a real desktop. On Android, verify additional emulator profiles and a USB-authorized device. On iOS/iPadOS, verify an iPad simulator and trusted, signed iPhone and iPad hardware. Run at least one paired test with two physical hosts on the private network. Record OS, device, driver version and client version with a minimal set of sanitized results.
 
 For a reproducible comparison, run the same fixture ten times per mode (structured UI versus screenshot-based interaction) on identical devices and models. Record task success, duration, and screenshots per run. Publish real measurements, local packages with SHA-256 checksums, and the completed compatibility matrix with the first stable release.

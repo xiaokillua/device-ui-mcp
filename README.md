@@ -4,7 +4,18 @@
 
 Let an MCP client read and act on structured interface elements across approved desktop and mobile apps. One local MCP connection can address the current computer, USB-connected test devices, and separately paired devices on a private network.
 
-**Developer preview:** [Download v0.1.0-alpha.1](https://github.com/xiaokillua/device-ui-mcp/releases/tag/v0.1.0-alpha.1) or build from source. Try the synthetic form before allowing access to a real app. Windows native UI and physical Android/iOS devices are not yet verified.
+**Developer preview:** [Download v0.1.0-alpha.1](https://github.com/xiaokillua/device-ui-mcp/releases/tag/v0.1.0-alpha.1) or build from source. Try the synthetic form before allowing access to a real app.
+
+## Native Form Checks
+
+These checks use MCP over stdio against a native test app. A pass requires reading the exact text back **after** clicking Save and observing the app's save count change from 0 to 1.
+
+| Environment | Observed result |
+| --- | --- |
+| [iPhone 17 simulator, iOS 26.5](https://github.com/xiaokillua/device-ui-mcp/actions/runs/46876839145/job/143445143742) | **Passed.** MCP filled the UIKit field with `Native cdfb0210`, clicked Save once, and read `Saved: Native cdfb0210` and `Saves: 1` from the UI. Clicks before authorization and after locking were refused. This was a simulator, not a physical iPhone. |
+| [Windows 11 Enterprise ARM64, build 26200](https://github.com/xiaokillua/device-ui-mcp/actions/runs/46876553707/job/143444175467) | **Blocked before typing.** The driver found the WinForms window but could not confirm foreground focus. MCP returned `app_not_focused`. No fill, save click or read-back was verified on this runner. |
+
+**Not tested here:** Windows 11 x64, a locally operated Windows 11 desktop, physical Android phones, physical iPhones/iPads, and the iPad simulator. See [device compatibility](docs/compatibility.md) for other platforms.
 
 ## See It In Action
 
