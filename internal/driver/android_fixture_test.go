@@ -38,8 +38,10 @@ func TestLiveAndroidRecycledButton(t *testing.T) {
 	call("open_app", ui.Args{})
 	call("set_element_text", ui.Args{Role: "textfield", Label: "Record", Text: "QA record"})
 	call("click_element", ui.Args{Role: "button", Label: "Save"})
-	if !call("wait_for", ui.Args{Label: "Clicked 1: QA record"}).(map[string]bool)["matched"] {
-		t.Fatal("positive control: save was not observed")
+	for _, label := range []string{"Saved: QA record", "Saves: 1"} {
+		if !call("wait_for", ui.Args{Label: label}).(map[string]bool)["matched"] {
+			t.Fatalf("positive control: missing %q", label)
+		}
 	}
 	view, err := m.Read(ctx, app)
 	if err != nil {

@@ -29,7 +29,13 @@ public class Records extends Activity {
         TextView status = new TextView(this);
         status.setId(R.id.status);
         status.setText("Ready");
-        save.setOnClickListener(v -> status.setText("Clicked " + (++clicks) + ": " + record.getText()));
+        TextView count = new TextView(this);
+        count.setId(R.id.count);
+        count.setText("Saves: 0");
+        save.setOnClickListener(v -> {
+            status.setText("Saved: " + record.getText());
+            count.setText("Saves: " + (++clicks));
+        });
         refresh.setOnClickListener(v -> {
             save.setText("Archive");
             status.setText("Refreshed: " + clicks);
@@ -38,6 +44,7 @@ public class Records extends Activity {
         layout.addView(save);
         layout.addView(refresh);
         layout.addView(status);
+        layout.addView(count);
         setContentView(layout);
     }
 }

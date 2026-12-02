@@ -18,7 +18,7 @@ import (
 func TestHostedNativeForm(t *testing.T) {
 	platform := os.Getenv("DEVICE_UI_NATIVE")
 	if platform == "" {
-		t.Skip("opt-in Windows or Apple simulator native fixture")
+		t.Skip("requires an explicitly selected native fixture device")
 	}
 	s := state.Store{Dir: t.TempDir()}
 	d := state.DeviceConfig{ID: "fixture", Name: "Native form", Driver: platform}
@@ -26,8 +26,14 @@ func TestHostedNativeForm(t *testing.T) {
 	switch platform {
 	case "desktop":
 		d.Executable, target = os.Getenv("NATIVE_DRIVER"), os.Getenv("NATIVE_APP")
-	case "ios":
-		d.Endpoint, d.UDID, target = "http://127.0.0.1:4723", os.Getenv("NATIVE_UDID"), "dev.deviceuimcp.records"
+	case "ios", "android":
+		d.Endpoint, d.UDID, target = os.Getenv("NATIVE_APPIUM"), os.Getenv("NATIVE_UDID"), "dev.deviceuimcp.records"
+		if d.Endpoint == "" {
+			d.Endpoint = "http://127.0.0.1:4723"
+		}
+		if platform == "android" {
+			target = "dev.deviceuimcp.fixture"
+		}
 	default:
 		t.Fatal("unexpected platform")
 	}
@@ -75,7 +81,7 @@ func TestHostedNativeForm(t *testing.T) {
 	if err := s.Grant("local", "fixture", "records", 5*time.Minute, true, false); err != nil {
 		t.Fatal(err)
 	}
-	if platform == "ios" {
+	if platform == "ios" || platform == "android" {
 		call("open_app", map[string]any{}, false)
 	}
 	for _, label := range []string{"Saves: 0", "Ready"} {
