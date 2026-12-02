@@ -3,8 +3,20 @@ package driver
 import (
 	"encoding/json"
 	"errors"
+	"io"
+	"strings"
 	"testing"
 )
+
+func TestDesktopOutputLimit(t *testing.T) {
+	b := &cappedBuffer{limit: 4}
+	if _, err := io.Copy(b, struct{ io.Reader }{strings.NewReader("1234")}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := io.Copy(b, struct{ io.Reader }{strings.NewReader("5")}); err == nil || b.buf.String() != "1234" {
+		t.Fatalf("output limit not enforced: %q, %v", b.buf.String(), err)
+	}
+}
 
 func TestDesktopActionFailure(t *testing.T) {
 	const bounds = `{"kind":"actionability_timeout","last_report":{"phase":"preflight","report":{"checks":[{"check":"visible","status":"unknown","reason":"bounds unavailable"},{"check":"editable","status":"pass"}]}}}`

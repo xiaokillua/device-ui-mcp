@@ -4,11 +4,14 @@
 
 Let an MCP client read and act on structured interface elements across approved desktop and mobile apps. One local MCP connection can address the current computer, USB-connected test devices, and separately paired devices on a private network.
 
-**Developer preview:** [Download v0.1.0-alpha.1](https://github.com/xiaokillua/device-ui-mcp/releases/tag/v0.1.0-alpha.1) or build from source. Try the synthetic form before allowing access to a real app.
+**Public beta:** [Download v0.1.0-beta.1](https://github.com/xiaokillua/device-ui-mcp/releases/tag/v0.1.0-beta.1) or build from source. Start with the [driver-free demo](#quick-start) before granting access to a real app. Binaries include SHA-256 checksums, not publisher signatures.
 
 ## Native Form Checks
 
-These checks use MCP over stdio against a native test app. A pass requires reading the exact text back **after** clicking Save and observing the app's save count change from 0 to 1.
+MCP has filled, saved and read back a native test form on Windows 11 x64, an Android phone, an iPhone and an iPad. Each recorded exactly one save. The [macOS Apple Silicon and Ubuntu X11/GTK3 fixtures](docs/verification.md) also verified text read-back. These are results for specific devices and apps, not a guarantee for every app on those systems.
+
+<details>
+<summary>Device versions, read-back values and unsuccessful runs</summary>
 
 | Environment | Observed result |
 | --- | --- |
@@ -23,7 +26,14 @@ These checks use MCP over stdio against a native test app. A pass requires readi
 | [Windows 11 Enterprise ARM64, build 26200](https://github.com/xiaokillua/device-ui-mcp/actions/runs/46876553707/job/143444175467) | **Blocked before typing.** The driver found the WinForms window but could not confirm foreground focus. MCP returned `app_not_focused`. No fill, save click or read-back was verified on this runner. |
 | [Windows 11 ARM64, x64 CLI/driver/fixture under emulation](https://github.com/xiaokillua/device-ui-mcp/actions/runs/46893354388/job/143503079408) | **Blocked before typing** at the same foreground check. The x64 processes ran, but no save was verified. |
 
-For tested versions and remaining gaps, see [device compatibility](docs/compatibility.md).
+</details>
+
+### Beta limits
+
+- **Attempted, not passed:** hosted Windows 11 ARM64 could not confirm foreground focus; the iPad simulator did not verify a save; Ubuntu GTK4 could read the form but refused text entry.
+- **No native UI pass:** Intel Mac, Wayland, Ubuntu 26.04, Debian, CentOS and other unlisted Linux desktops; physical Android tablets, foldables, TVs and watches. A downloadable binary or a passing simulator test is not a hardware result.
+- **Pairing and clients:** private TLS was tested between a Mac and an Ubuntu VM, not two physical computers. Codex ran the demo write workflow; Hermes, Claude Code and OpenClaw have discovery/read evidence, not equivalent end-to-end write tests. No screenshot-versus-structured performance benchmark or independent security audit is claimed.
+- **Outside this beta:** ChromeOS system UI, watchOS, visionOS, HarmonyOS, Tizen, webOS and consoles. Native window screenshots are macOS-only. See the [full compatibility matrix](docs/compatibility.md).
 
 ## See It In Action
 

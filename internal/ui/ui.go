@@ -458,7 +458,7 @@ func (e *Engine) wait(ctx context.Context, t *Target, p Principal, app App, a Ar
 			return nil, err
 		}
 		for _, n := range view.Nodes {
-			if n.Role != "protected" && (a.Role == "" || n.Role == a.Role) && (a.Label == "" || n.Label == a.Label) {
+			if n.Role != "protected" && (a.Role == "" || n.Role == a.Role) && (a.Label == "" || (!n.labelTruncated && n.Label == a.Label)) {
 				return map[string]bool{"matched": true}, nil
 			}
 		}

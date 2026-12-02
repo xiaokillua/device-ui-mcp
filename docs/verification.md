@@ -65,6 +65,8 @@ On the [ARM64 iPad simulator](https://github.com/xiaokillua/device-ui-mcp/action
 
 For a locally operated Windows 11 desktop, run `pwsh -NoProfile -File .\examples\windows-fixture\test.ps1 -ManualFocus` from the repository root in an unlocked interactive session, with PowerShell 7.4+ and Go installed. Click only the title bar of the newly opened test form when prompted. The script detects the OS architecture and checks the matching driver digest. A hosted refusal is not a local pass.
 
+Select `server-x64` to run only the Windows Server 2025 native form check on a release candidate. This does not rerun the local Windows 11 hardware test.
+
 The [Verification workflow](https://github.com/xiaokillua/device-ui-mcp/actions/workflows/ci.yml) builds the CLI, initializes a new demo profile and runs the documented doctor command on Windows, macOS and Ubuntu. It checks discovery of all 12 tools and readiness of the synthetic device. This does not exercise the native GUI on those runners.
 
 The CLI was cross-built for macOS, Linux, and Windows on both amd64 and arm64. A cross-build does not validate the system's UI backend. The initial alpha checks used native macOS Apple Silicon, Ubuntu ARM64 X11, and an Android API 35 emulator. For the subsequent Windows, Android and Apple tests, see the [native form checks](../README.md#native-form-checks) and [compatibility matrix](compatibility.md).

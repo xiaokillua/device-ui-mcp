@@ -4,11 +4,14 @@
 
 让一个 AI 使用同一套工具读取和操作已授权的电脑、手机和平板应用。它优先读取按钮、输入框和状态等结构化控件，操作后可再次读取界面来验证结果。
 
-**开发预览版：**[下载 v0.1.0-alpha.1](https://github.com/xiaokillua/device-ui-mcp/releases/tag/v0.1.0-alpha.1)，也可以从源码安装。先试用合成表单，再决定是否授权真实应用。
+**公开测试版：**[下载 v0.1.0-beta.1](https://github.com/xiaokillua/device-ui-mcp/releases/tag/v0.1.0-beta.1)，也可以从源码安装。先试用[免驱动演示](#首次连接)，再决定是否授权真实应用。下载文件附 SHA-256 校验值，没有发布者签名。
 
 ## 原生表单实测
 
-测试通过 stdio 连接 MCP，操作原生测试应用。只有点 Save 后从界面读回**本次填写的完整文本**，并确认保存次数从 0 变为 1，才算通过。
+MCP 在 Windows 11 x64、Android 手机、iPhone 和 iPad 真机的测试表单上完成了填写、保存和读回，保存次数均从 0 变为 1。[Apple 芯片 Mac 与 Ubuntu X11/GTK3 的测试表单](docs/verification.md)也验证了文字读回。这些结果针对实际测过的设备和应用，不代表同系统的所有应用。
+
+<details>
+<summary>查看设备版本、读回文字和未通过的测试</summary>
 
 | 测试环境 | 实际结果 |
 | --- | --- |
@@ -23,7 +26,14 @@
 | [Windows 11 Enterprise ARM64，构建 26200](https://github.com/xiaokillua/device-ui-mcp/actions/runs/46876553707/job/143444175467) | **在填写前被阻止。** 驱动找到 WinForms 窗口，但无法确认它位于前台。MCP 返回 `app_not_focused`。这台运行器没有验证成功填写、点击保存或读回结果。 |
 | [Windows 11 ARM64，以仿真方式运行 x64 程序、驱动和表单](https://github.com/xiaokillua/device-ui-mcp/actions/runs/46893354388/job/143503079408) | **在填写前被阻止。** x64 进程成功启动，但未通过同一项窗口前台检查，未验证保存。 |
 
-已测试的系统版本及未验证的平台见[设备兼容表](docs/compatibility.md)。
+</details>
+
+### 测试版边界
+
+- **试过但未通过：** 托管 Windows 11 ARM64 未能确认窗口在前台；iPad 模拟器未验证保存；Ubuntu GTK4 可读取表单，但拒绝输入文字。
+- **没有原生界面通过记录：** Intel Mac、Wayland、Ubuntu 26.04、Debian、CentOS 和其他未列出的 Linux 桌面；Android 平板真机、折叠屏、电视、手表。能下载对应二进制或模拟器通过，不等于真机通过。
+- **配对和客户端：** 私网 TLS 测过 Mac 与 Ubuntu 虚拟机，未测两台独立实体电脑。Codex 跑过演示表单写入；Hermes、Claude Code、OpenClaw 有工具发现或读取记录，没有同等的完整写入实测。没有截图对照性能数据，也不宣称通过独立安全审计。
+- **不在本版范围：** ChromeOS 系统界面、watchOS、visionOS、HarmonyOS、Tizen、webOS 和游戏主机。原生窗口截图仅支持 macOS。详见[设备兼容表](docs/compatibility.md)。
 
 ## 实际演示
 

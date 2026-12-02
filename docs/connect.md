@@ -6,7 +6,7 @@ Use the instructions on the machine that runs your MCP client. For a remote devi
 
 ## 1. Verify the Local Connection
 
-Download one binary and `SHA256SUMS` from the [preview release](https://github.com/xiaokillua/device-ui-mcp/releases/tag/v0.1.0-alpha.1). Match the **agent host**: `darwin` for Mac, `linux` or `windows`; `arm64` for Apple Silicon or ARM64, `amd64` for Intel/AMD x64. Compare the entire digest against the line for the original filename. For example, use `shasum -a 256 device-ui-mcp-darwin-arm64` on Mac, `sha256sum device-ui-mcp-linux-amd64` on Linux or `Get-FileHash .\device-ui-mcp-windows-amd64.exe -Algorithm SHA256` in PowerShell. Checksums detect a damaged or mismatched download; these preview binaries are not signed or notarized.
+Download one binary and `SHA256SUMS` from the [preview release](https://github.com/xiaokillua/device-ui-mcp/releases/tag/v0.1.0-beta.1). Match the **agent host**: `darwin` for Mac, `linux` or `windows`; `arm64` for Apple Silicon or ARM64, `amd64` for Intel/AMD x64. Compare the entire digest against the line for the original filename. For example, use `shasum -a 256 device-ui-mcp-darwin-arm64` on Mac, `sha256sum device-ui-mcp-linux-amd64` on Linux or `Get-FileHash .\device-ui-mcp-windows-amd64.exe -Algorithm SHA256` in PowerShell. Checksums detect a damaged or mismatched download; these preview binaries are not signed or notarized.
 
 Rename the verified executable to `device-ui-mcp` (Windows: `device-ui-mcp.exe`). On Mac/Linux, run `chmod u+x device-ui-mcp`. Put it on PATH or substitute its absolute path in the commands below. To use a source build instead, run `go install ./cmd/device-ui-mcp` from the project root with Go 1.26.11 or later.
 

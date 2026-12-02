@@ -134,3 +134,23 @@ func TestWaitChecksPrincipalAfterReading(t *testing.T) {
 		t.Fatalf("returned a result after revocation: %v, %v", got, err)
 	}
 }
+
+func TestWaitRequiresCompleteLabel(t *testing.T) {
+	prefix := strings.Repeat("x", 512)
+	for _, tc := range []struct {
+		name, actual, query string
+		want                bool
+	}{
+		{"exact limit", prefix, prefix, true},
+		{"truncated prefix", prefix + " pending", prefix, false},
+		{"role only", prefix + " pending", "", true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			d := &selectorFixture{read: func(int) View { return View{Surface: "form", Nodes: []Node{{Role: "text", Label: tc.actual}}} }}
+			got, err := selectorEngine(d).Call(t.Context(), Principal{ID: "local"}, "wait_for", Args{Device: "device", App: "app", Role: "text", Label: tc.query, TimeoutMS: 50})
+			if err != nil || got.(map[string]bool)["matched"] != tc.want {
+				t.Fatalf("got %v, %v", got, err)
+			}
+		})
+	}
+}

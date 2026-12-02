@@ -63,15 +63,15 @@ func (e envelope) actionFailure(command string) error {
 }
 
 type cappedBuffer struct {
-	bytes.Buffer
+	buf   bytes.Buffer
 	limit int
 }
 
 func (b *cappedBuffer) Write(p []byte) (int, error) {
-	if len(p) > b.limit-b.Len() {
+	if len(p) > b.limit-b.buf.Len() {
 		return 0, errors.New("driver output exceeded limit")
 	}
-	return b.Buffer.Write(p)
+	return b.buf.Write(p)
 }
 
 func (d Desktop) run(ctx context.Context, data any, input string, args ...string) error {
@@ -97,7 +97,7 @@ func (d Desktop) run(ctx context.Context, data any, input string, args ...string
 	cmd.Env = append(cmd.Env, "AGENT_DESKTOP_HOME="+d.Home)
 	runErr := cmd.Run()
 	var answer envelope
-	if json.Unmarshal(output.Bytes(), &answer) != nil {
+	if json.Unmarshal(output.buf.Bytes(), &answer) != nil {
 		if errors.Is(runErr, exec.ErrNotFound) {
 			return errors.New("driver_unavailable: install agent-desktop and set an absolute executable path")
 		}

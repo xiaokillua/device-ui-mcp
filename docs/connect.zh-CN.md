@@ -6,7 +6,7 @@
 
 ## 1. 用本地演示确认连接
 
-从[预览版下载页](https://github.com/xiaokillua/device-ui-mcp/releases/tag/v0.1.0-alpha.1)下载一个程序和 `SHA256SUMS`。按**运行 Agent 的电脑**选择：Mac 选 `darwin`，其余选 `linux` 或 `windows`；Apple 芯片或 ARM64 选 `arm64`，Intel/AMD x64 选 `amd64`。例如在 Mac 上用 `shasum -a 256 device-ui-mcp-darwin-arm64`、Linux 用 `sha256sum device-ui-mcp-linux-amd64`、Windows PowerShell 用 `Get-FileHash .\device-ui-mcp-windows-amd64.exe -Algorithm SHA256`，与原文件名对应的完整摘要比对。摘要用于发现下载损坏或选错文件；预览版二进制未签名，也未做 Apple 公证。
+从[预览版下载页](https://github.com/xiaokillua/device-ui-mcp/releases/tag/v0.1.0-beta.1)下载一个程序和 `SHA256SUMS`。按**运行 Agent 的电脑**选择：Mac 选 `darwin`，其余选 `linux` 或 `windows`；Apple 芯片或 ARM64 选 `arm64`，Intel/AMD x64 选 `amd64`。例如在 Mac 上用 `shasum -a 256 device-ui-mcp-darwin-arm64`、Linux 用 `sha256sum device-ui-mcp-linux-amd64`、Windows PowerShell 用 `Get-FileHash .\device-ui-mcp-windows-amd64.exe -Algorithm SHA256`，与原文件名对应的完整摘要比对。摘要用于发现下载损坏或选错文件；预览版二进制未签名，也未做 Apple 公证。
 
 核对后将程序命名为 `device-ui-mcp`（Windows：`device-ui-mcp.exe`），Mac/Linux 还需运行 `chmod u+x device-ui-mcp`。将程序放在 PATH 中，或用绝对路径代替后续命令中的程序名。若从源码安装，则用 Go 1.26.11 或更新版本在项目目录运行 `go install ./cmd/device-ui-mcp`。
 

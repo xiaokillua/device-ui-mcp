@@ -7,7 +7,7 @@ on:
         required: true
         type: choice
         default: both
-        options: [both, windows, iphone, ipad, ipad-intel, windows-x64, apple-device-build]
+        options: [both, windows, iphone, ipad, ipad-intel, windows-x64, server-x64, apple-device-build]
 permissions:
   contents: read
 jobs:
@@ -28,11 +28,11 @@ jobs:
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$out/Records.app/Info.plist")" = dev.deviceuimcp.records
           xcrun vtool -show-build "$out/Records.app/Records" | grep -E 'platform IOS$'
   windows:
-    if: contains(fromJSON('["both","windows","windows-x64"]'), inputs.platform)
+    if: contains(fromJSON('["both","windows","windows-x64","server-x64"]'), inputs.platform)
     strategy:
       fail-fast: false
       matrix:
-        target: ${{ fromJSON(inputs.platform == 'windows-x64' && '["win11-x64-on-arm","server-x64"]' || '["win11-arm"]') }}
+        target: ${{ fromJSON(inputs.platform == 'windows-x64' && '["win11-x64-on-arm","server-x64"]' || inputs.platform == 'server-x64' && '["server-x64"]' || '["win11-arm"]') }}
     name: Windows / ${{ matrix.target }}
     runs-on: ${{ matrix.target == 'server-x64' && 'windows-2025' || 'windows-11-arm' }}
     env:
