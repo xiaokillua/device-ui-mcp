@@ -18,16 +18,23 @@ $source = Join-Path $PSScriptRoot 'Records.cs'
 & $compiler /nologo /target:winexe "/out:$fixture" /reference:System.Windows.Forms.dll $source
 $form = Start-Process $fixture -PassThru
 try {
+    $null = $form.WaitForInputIdle(8000)
+    $shell = New-Object -ComObject WScript.Shell
     $env:DEVICE_UI_NATIVE = 'desktop'
     $env:NATIVE_APP = 'DeviceUiRecords'
     # Look up the target by our own fixture PID; never select another window.
     for ($i = 0; $i -lt 12; $i++) {
         if ($form.HasExited) { throw "Fixture exited: $($form.ExitCode)" }
+        $activated = $shell.AppActivate([int]$form.Id)
+        Start-Sleep -Milliseconds 350
         $windows = & $env:NATIVE_DRIVER list-windows | ConvertFrom-Json
-        $match = @($windows.data | Where-Object { $_.pid -eq $form.Id -and $_.is_focused })
+        $match = @($windows.data | Where-Object { $_.pid -eq $form.Id })
         if ($match.Count -eq 1 -and $match[0].app_name) {
             $env:NATIVE_APP = $match[0].app_name
-            break
+            Write-Host "Fixture listed as $env:NATIVE_APP; focused=$($match[0].is_focused); activation=$activated"
+            if ($match[0].is_focused) { break }
+        } elseif ($i -eq 11) {
+            Write-Host "Fixture not listed; main window=$($form.MainWindowHandle); activation=$activated; driver OK=$($windows.ok)"
         }
         Start-Sleep -Seconds 1
     }
