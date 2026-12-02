@@ -7,10 +7,26 @@ on:
         required: true
         type: choice
         default: both
-        options: [both, windows, iphone, ipad, windows-x64]
+        options: [both, windows, iphone, ipad, windows-x64, apple-device-build]
 permissions:
   contents: read
 jobs:
+  apple-device-build:
+    if: inputs.platform == 'apple-device-build'
+    name: Unsigned iPhone and iPad build (no device)
+    runs-on: macos-15-intel
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Build the device target without installing or signing
+        run: |
+          out="$RUNNER_TEMP/native-device-build"
+          xcodebuild -quiet -project examples/ios-fixture/Records.xcodeproj -target Records -configuration Release \
+            -sdk iphoneos ARCHS=arm64 CODE_SIGNING_ALLOWED=NO CONFIGURATION_BUILD_DIR="$out" build
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$out/Records.app/Info.plist")" = dev.deviceuimcp.records
+          xcrun vtool -show-build "$out/Records.app/Records" | grep -E 'platform IOS$'
   windows:
     if: contains(fromJSON('["both","windows","windows-x64"]'), inputs.platform)
     strategy:

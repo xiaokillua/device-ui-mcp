@@ -33,6 +33,8 @@ func TestHostedNativeForm(t *testing.T) {
 		}
 		if platform == "android" {
 			target = "dev.deviceuimcp.fixture"
+		} else if prefix := os.Getenv("NATIVE_IOS_FIXTURE_PREFIX"); prefix != "" {
+			target = prefix + ".deviceuimcp.records"
 		}
 	default:
 		t.Fatal("unexpected platform")
