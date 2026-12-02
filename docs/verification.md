@@ -75,6 +75,19 @@ The CLI was cross-built for macOS, Linux, and Windows on both amd64 and arm64. A
 
 ## Release Gate
 
+### Local Windows desktop
+
+The operator ran the WinForms fixture on an interactive Windows 11 Home desktop (Chinese edition), build 26300. The transcript confirmed `OS architecture: X64; CLI and driver: X64; target: win11-x64` and `focused=True; activation=operator`. This was a local test, not a GitHub-hosted run. After matching `Ready` and `Saves: 0`, MCP entered the record, clicked Save and read both labels from the app:
+
+```text
+expected record: Native 1c9edaab
+observed "Saved: Native 1c9edaab"
+observed "Saves: 1"
+--- PASS: TestHostedNativeForm (7.57s)
+```
+
+The two `permission_denied` lines are expected: the first click precedes the control grant and the last follows the lock. Neither counts as a save.
+
 ### iPhone on USB
 
 On 2026-12-03, two attempts on the same physical iPhone (iOS 26.6.1) exercised the signed Records app. During the first attempt, the driver accepted the text but could not confirm that Records was still in the foreground. The guard returned `stale_ref`; a follow-up check identified SpringBoard as active. Appium logged zero element-click requests for that attempt.
@@ -134,6 +147,6 @@ On December 2, 2026, this check passed three consecutive times on an Android 15 
 
 ### Still unverified
 
-Run the record workflow on an unlocked local Windows 11 x64 desktop and the remaining Linux desktop matrix. Investigate the GTK4 toolkit case on a real desktop. Android coverage includes one physical API 30 phone, not physical tablets or foldables. Run at least one paired test with two physical hosts on the private network. Record OS, device class, driver version and client version without publishing device identifiers.
+Run the record workflow on the remaining Linux desktop matrix and investigate the GTK4 toolkit case on a real desktop. Android coverage includes one physical API 30 phone, not physical tablets or foldables. Run at least one paired test with two physical hosts on the private network. Record OS, device class, driver version and client version without publishing device identifiers.
 
 For a reproducible comparison, run the same fixture ten times per mode (structured UI versus screenshot-based interaction) on identical devices and models. Record task success, duration, and screenshots per run. Publish real measurements, local packages with SHA-256 checksums, and the completed compatibility matrix with the first stable release.

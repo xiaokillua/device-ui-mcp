@@ -12,6 +12,7 @@ These checks use MCP over stdio against a native test app. A pass requires readi
 
 | Environment | Observed result |
 | --- | --- |
+| [Windows 11 Home (Chinese edition), build 26300, native x64](docs/verification.md#local-windows-desktop) | **Passed with manual focus.** The operator focused the WinForms window; MCP entered `Native 1c9edaab`, clicked Save once and read back `Saved: Native 1c9edaab` and `Saves: 1`. |
 | [Physical iPhone over USB, iOS 26.6.1](docs/verification.md#iphone-on-usb) | **Passed after the operator reopened Records.** MCP filled the empty field and clicked Save once. The UI showed `Saved: Native 7c9b5a50` and `Saves: 1`. An earlier attempt stopped before clicking when Records lost foreground confirmation. |
 | [Physical iPad over USB, iPadOS 27.2.1](docs/verification.md#ipad-on-usb) | **Passed.** Started at `Saves: 0`, entered `Native 869ab322`, clicked Save once and read back both `Saved: Native 869ab322` and `Saves: 1` from the app. |
 | [Physical Android phone over USB, Android 11 / API 30, ARM64](docs/verification.md#android-on-usb) | **Passed.** Read back `Saved: Native 49e320f7` and `Saves: 1`. A separate run rejected references to recycled controls after refresh. One phone tested, not all Android devices. |
@@ -22,7 +23,7 @@ These checks use MCP over stdio against a native test app. A pass requires readi
 | [Windows 11 Enterprise ARM64, build 26200](https://github.com/xiaokillua/device-ui-mcp/actions/runs/46876553707/job/143444175467) | **Blocked before typing.** The driver found the WinForms window but could not confirm foreground focus. MCP returned `app_not_focused`. No fill, save click or read-back was verified on this runner. |
 | [Windows 11 ARM64, x64 CLI/driver/fixture under emulation](https://github.com/xiaokillua/device-ui-mcp/actions/runs/46893354388/job/143503079408) | **Blocked before typing** at the same foreground check. The x64 processes ran, but no save was verified. |
 
-**Still unverified:** Windows 11 on x64 hardware and a locally operated Windows 11 desktop. See [device compatibility](docs/compatibility.md) for other platforms.
+For tested versions and remaining gaps, see [device compatibility](docs/compatibility.md).
 
 ## See It In Action
 

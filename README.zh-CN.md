@@ -12,6 +12,7 @@
 
 | 测试环境 | 实际结果 |
 | --- | --- |
+| [Windows 11 家庭中文版，构建 26300，原生 x64](docs/verification.md#local-windows-desktop) | **手动聚焦后通过。** 测试者点标题栏使窗口置前；MCP 填入 `Native 1c9edaab`，点击一次保存，从界面读回 `Saved: Native 1c9edaab` 和 `Saves: 1`。 |
 | [USB 连接的 iPhone 真机，iOS 26.6.1](docs/verification.md#iphone-on-usb) | **手动重新打开 Records 后通过。** MCP 填写空输入框，点击一次保存，从界面读回 `Saved: Native 7c9b5a50` 和 `Saves: 1`。第一次尝试因无法确认表单位于前台，在点击前停止。 |
 | [USB 连接的 iPad 真机，iPadOS 27.2.1](docs/verification.md#ipad-on-usb) | **通过。** 初始显示 `Saves: 0`。MCP 填入 `Native 869ab322`，点一次保存，再从应用界面读回 `Saved: Native 869ab322` 和 `Saves: 1`。 |
 | [USB 连接的 Android 11 真机，API 30、ARM64](docs/verification.md#android-on-usb) | **通过。** 从界面读回 `Saved: Native 49e320f7` 和 `Saves: 1`。另一次测试中，刷新后对旧控件引用的操作被拒绝。只测试了一台手机，不代表所有机型。 |
@@ -22,7 +23,7 @@
 | [Windows 11 Enterprise ARM64，构建 26200](https://github.com/xiaokillua/device-ui-mcp/actions/runs/46876553707/job/143444175467) | **在填写前被阻止。** 驱动找到 WinForms 窗口，但无法确认它位于前台。MCP 返回 `app_not_focused`。这台运行器没有验证成功填写、点击保存或读回结果。 |
 | [Windows 11 ARM64，以仿真方式运行 x64 程序、驱动和表单](https://github.com/xiaokillua/device-ui-mcp/actions/runs/46893354388/job/143503079408) | **在填写前被阻止。** x64 进程成功启动，但未通过同一项窗口前台检查，未验证保存。 |
 
-**仍未验证：** x64 硬件上的 Windows 11、本地交互式 Windows 11 桌面。其他平台见[设备兼容表](docs/compatibility.md)。
+已测试的系统版本及未验证的平台见[设备兼容表](docs/compatibility.md)。
 
 ## 实际演示
 
