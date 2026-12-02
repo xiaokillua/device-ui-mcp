@@ -33,6 +33,13 @@ try {
             $env:NATIVE_APP = $match[0].app_name
             Write-Host "Fixture listed as $env:NATIVE_APP; focused=$($match[0].is_focused); activation=$activated"
             if ($match[0].is_focused) { break }
+            if ($i -eq 1) {
+                try {
+                    & $env:NATIVE_DRIVER --headed focus-window "--window-id=$($match[0].id)"
+                } catch {
+                    Write-Host "The native driver could not confirm activation of the fixture."
+                }
+            }
         } elseif ($i -eq 11) {
             Write-Host "Fixture not listed; main window=$($form.MainWindowHandle); activation=$activated; driver OK=$($windows.ok)"
         }

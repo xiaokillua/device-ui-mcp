@@ -22,8 +22,16 @@ jobs:
         with:
           go-version-file: go.mod
       - name: Fill, click, read back in the WinForms window
-        run: ./examples/windows-fixture/test.ps1
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'fixture.out'
+          $err = Join-Path $env:RUNNER_TEMP 'fixture.err'
+          $script = (Resolve-Path examples/windows-fixture/test.ps1).Path
+          $p = Start-Process pwsh -WindowStyle Hidden -PassThru -Wait -ArgumentList @('-NoProfile','-File',('"' + $script + '"')) -RedirectStandardOutput $out -RedirectStandardError $err
+          Get-Content $out, $err
+          exit $p.ExitCode
   iphone:
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[windows-only]')
     runs-on: macos-26
     timeout-minutes: 25
     steps:
