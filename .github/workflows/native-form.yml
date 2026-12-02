@@ -7,7 +7,7 @@ on:
         required: true
         type: choice
         default: both
-        options: [both, windows, iphone, ipad, windows-x64, apple-device-build]
+        options: [both, windows, iphone, ipad, ipad-intel, windows-x64, apple-device-build]
 permissions:
   contents: read
 jobs:
@@ -55,9 +55,9 @@ jobs:
           Get-Content $out, $err
           exit $p.ExitCode
   apple:
-    if: contains(fromJSON('["both","iphone","ipad"]'), inputs.platform)
-    name: ${{ inputs.platform == 'ipad' && 'iPad simulator' || 'iPhone simulator' }}
-    runs-on: ${{ inputs.platform == 'ipad' && 'macos-26-intel' || 'macos-26' }}
+    if: contains(fromJSON('["both","iphone","ipad","ipad-intel"]'), inputs.platform)
+    name: ${{ startsWith(inputs.platform, 'ipad') && 'iPad simulator' || 'iPhone simulator' }}
+    runs-on: ${{ inputs.platform == 'ipad-intel' && 'macos-26-intel' || 'macos-26' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
@@ -68,5 +68,5 @@ jobs:
           go-version-file: go.mod
       - name: Fill, click, read back on the selected simulator
         env:
-          NATIVE_SIM_MODEL: ${{ inputs.platform == 'ipad' && 'iPad (A16)' || 'iPhone 17' }}
+          NATIVE_SIM_MODEL: ${{ startsWith(inputs.platform, 'ipad') && 'iPad (A16)' || 'iPhone 17' }}
         run: bash examples/ios-fixture/test.sh

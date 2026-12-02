@@ -59,17 +59,38 @@ The [native-form workflow](https://github.com/xiaokillua/device-ui-mcp/actions/w
 
 The UI must initially show `Ready` and `Saves: 0`. The client calls `set_element_text` with a new random record, calls `click_element` once, then requires two positive `wait_for` results: the exact saved label and `Saves: 1`. The test also expects refusal before the grant and after a device lock. A failure before the last step does not establish that later steps worked. No screenshots or fixed tap coordinates are used.
 
-To repeat, choose **Actions → Native form read-back → Run workflow** on `main`, then select `windows`, `iphone` or `both`. The successful iPhone job used Xcode 26.6, iOS 26.5, Appium 4.0.2 and XCUITest 13.8.5, with the simulator's WebDriverAgent ready on loopback before opening the app. For the Windows result, read the WinForms job log: finding the window by PID and requesting focus did not establish foreground ownership.
+To repeat, choose **Actions → Native form read-back → Run workflow** on `main`. Select `ipad` or `iphone` for an ARM64 simulator host, `ipad-intel` for an Intel host, `windows` for native ARM64 on Windows 11, or `both` for the original Windows ARM64/iPhone pair. Select `windows-x64` to test x64 processes on both Windows Server 2025 x64 and Windows 11 ARM64 (emulation), **not** Windows 11 x64. The Apple jobs use Xcode, Appium 4.0.2 and XCUITest 13.8.5 with WebDriverAgent on loopback.
+
+On the [ARM64 iPad simulator](https://github.com/xiaokillua/device-ui-mcp/actions/runs/46893320673/job/143502963132), the initial form was readable. Appium received the text-entry request, but the driver did not confirm the outcome before its deadline. The test stopped without sending another write or clicking Save. A [second ARM64 job](https://github.com/xiaokillua/device-ui-mcp/actions/runs/46896161129/job/143513017643) never acquired a runner. In the [Intel job](https://github.com/xiaokillua/device-ui-mcp/actions/runs/46899311088/job/143524216916), WebDriverAgent became ready, but the job timed out during Go compilation before the form test started. Only the first run provides evidence about MCP actions on that iPad simulator.
+
+For a locally operated Windows 11 desktop, run `pwsh -NoProfile -File .\examples\windows-fixture\test.ps1 -ManualFocus` from the repository root in an unlocked interactive session, with PowerShell 7.4+ and Go installed. Click only the title bar of the newly opened test form when prompted. The script detects the OS architecture and checks the matching driver digest. A hosted refusal is not a local pass.
 
 The [Verification workflow](https://github.com/xiaokillua/device-ui-mcp/actions/workflows/ci.yml) builds the CLI, initializes a new demo profile and runs the documented doctor command on Windows, macOS and Ubuntu. It checks discovery of all 12 tools and readiness of the synthetic device. This does not exercise the native GUI on those runners.
 
-The CLI was cross-built for macOS, Linux, and Windows on both amd64 and arm64. A cross-build does not validate the system's UI backend. The initial alpha checks used native macOS Apple Silicon, Ubuntu ARM64 X11, and an Android API 35 emulator. For the subsequent hosted Windows and iPhone attempts, see the [native form checks](../README.md#native-form-checks) and [compatibility matrix](compatibility.md).
+The CLI was cross-built for macOS, Linux, and Windows on both amd64 and arm64. A cross-build does not validate the system's UI backend. The initial alpha checks used native macOS Apple Silicon, Ubuntu ARM64 X11, and an Android API 35 emulator. For the subsequent Windows, Android and Apple tests, see the [native form checks](../README.md#native-form-checks) and [compatibility matrix](compatibility.md).
 
 - In v0.1.0-alpha.1, Codex CLI App Server listed the synthetic device, found the unique Save button, and was denied before a grant. After a one-minute local grant it filled the Record field, clicked Save and verified the saved label. A click after locking the device was denied again.
 - Hermes CLI discovered all 12 tools from an isolated stdio profile. An earlier run also verified a `list_devices` call through the installed Hermes runtime.
 - Claude Code and OpenClaw each ran a real `list_devices` call against the alpha. An isolated loopback mock model verified the synthetic result. Exact-selector writes were not tested in those two clients.
 
 ## Release Gate
+
+### Android on USB
+
+One USB-authorized physical Android 11/API 30 ARM64 phone passed the same MCP stdio checks: denied click, local fixture grant, fill, save, exact read-back (`Saved: Native 49e320f7`, `Saves: 1`) and denied click after lock. The refreshed-button regression passed separately. The APK and the three Appium helper packages absent before that test were removed afterward. No device identifiers or personal app data are included.
+
+The Pixel Tablet API 35 emulator initially refused a read before typing. In a fresh session with the fixture in front it read back `Saved: Native 67aa78fc` and `Saves: 1`; the refresh regression also passed. This is not a physical tablet result.
+
+To reproduce on a dedicated, unlocked phone: build the fixture as below, select the explicit authorized device with ADB, and install the APK only if the fixture package is not already installed. Bring `dev.deviceuimcp.fixture/.Records` to the foreground. Use a loopback-only Appium server with UiAutomator2 and run:
+
+```sh
+go build -o "$out/device-ui-mcp" ./cmd/device-ui-mcp
+DEVICE_UI_NATIVE=android NATIVE_CLI="$out/device-ui-mcp" \
+NATIVE_UDID="$DEVICE_UI_TEST_ANDROID_UDID" NATIVE_APPIUM="$DEVICE_UI_TEST_APPIUM" \
+go test ./internal/protocol -run '^TestHostedNativeForm$' -v -count=1 -timeout 4m
+```
+
+Record which fixture/helper packages were present before setup. After testing, remove only packages installed for the test, stop the local server, and turn off USB debugging when no longer needed.
 
 ### Reproduce the failure-path checks
 
@@ -91,6 +112,6 @@ On December 2, 2026, this check passed three consecutive times on an Android 15 
 
 ### Still unverified
 
-Run the record workflow on an unlocked local Windows 11 desktop and the remaining Linux desktop matrix. Investigate the GTK4 toolkit case on a real desktop. On Android, verify additional emulator profiles and a USB-authorized device. On iOS/iPadOS, verify an iPad simulator and trusted, signed iPhone and iPad hardware. Run at least one paired test with two physical hosts on the private network. Record OS, device, driver version and client version with a minimal set of sanitized results.
+Run the record workflow on an unlocked local Windows 11 x64 desktop and the remaining Linux desktop matrix. Investigate the GTK4 toolkit case on a real desktop. Android coverage includes one physical API 30 phone, not physical tablets or foldables. For iPhone and iPad hardware, use the [signable fixture and local device guide](apple-device.md); an unsigned build or simulator result is not a hardware pass. Run at least one paired test with two physical hosts on the private network. Record OS, device class, driver version and client version without publishing device identifiers.
 
 For a reproducible comparison, run the same fixture ten times per mode (structured UI versus screenshot-based interaction) on identical devices and models. Record task success, duration, and screenshots per run. Publish real measurements, local packages with SHA-256 checksums, and the completed compatibility matrix with the first stable release.

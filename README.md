@@ -12,10 +12,15 @@ These checks use MCP over stdio against a native test app. A pass requires readi
 
 | Environment | Observed result |
 | --- | --- |
+| [Physical Android phone over USB, Android 11 / API 30, ARM64](docs/verification.md#android-on-usb) | **Passed.** Read back `Saved: Native 49e320f7` and `Saves: 1`. A separate run rejected references to recycled controls after refresh. One phone tested, not all Android devices. |
+| [Pixel Tablet emulator, Android 15 / API 35](docs/verification.md#android-on-usb) | **Passed with the fixture in the foreground.** Read back `Saved: Native 67aa78fc` and `Saves: 1`. This was not a physical tablet. |
+| [Windows Server 2025 Datacenter x64, build 26100](https://github.com/xiaokillua/device-ui-mcp/actions/runs/46893354388/job/143503078756) | **Passed.** Native x64 CLI and driver filled the WinForms field and read back `Saved: Native ce2888db` and `Saves: 1`. This is a Server desktop, not Windows 11 x64. |
 | [iPhone 17 simulator, iOS 26.5](https://github.com/xiaokillua/device-ui-mcp/actions/runs/46876839145/job/143445143742) | **Passed.** MCP filled the UIKit field with `Native cdfb0210`, clicked Save once, and read `Saved: Native cdfb0210` and `Saves: 1` from the UI. Clicks before authorization and after locking were refused. This was a simulator, not a physical iPhone. |
+| iPad (A16) simulator | **Save not verified.** On [ARM64, iPadOS 26.5](https://github.com/xiaokillua/device-ui-mcp/actions/runs/46893320673/job/143502963132), MCP read `Ready` and `Saves: 0`, but typing returned `outcome_unknown`. The test did not retry or click Save. A [separate Intel job](https://github.com/xiaokillua/device-ui-mcp/actions/runs/46899311088/job/143524216916) reached its time limit without a verified save. |
 | [Windows 11 Enterprise ARM64, build 26200](https://github.com/xiaokillua/device-ui-mcp/actions/runs/46876553707/job/143444175467) | **Blocked before typing.** The driver found the WinForms window but could not confirm foreground focus. MCP returned `app_not_focused`. No fill, save click or read-back was verified on this runner. |
+| [Windows 11 ARM64, x64 CLI/driver/fixture under emulation](https://github.com/xiaokillua/device-ui-mcp/actions/runs/46893354388/job/143503079408) | **Blocked before typing** at the same foreground check. The x64 processes ran, but no save was verified. |
 
-**Not tested here:** Windows 11 x64, a locally operated Windows 11 desktop, physical Android phones, physical iPhones/iPads, and the iPad simulator. See [device compatibility](docs/compatibility.md) for other platforms.
+**Still unverified:** Windows 11 on x64 hardware, a locally operated Windows 11 desktop, and [physical iPhones and iPads](docs/apple-device.md). See [device compatibility](docs/compatibility.md) for other platforms.
 
 ## See It In Action
 

@@ -12,10 +12,15 @@
 
 | 测试环境 | 实际结果 |
 | --- | --- |
+| [USB 连接的 Android 11 真机，API 30、ARM64](docs/verification.md#android-on-usb) | **通过。** 从界面读回 `Saved: Native 49e320f7` 和 `Saves: 1`。另一次测试中，刷新后对旧控件引用的操作被拒绝。只测试了一台手机，不代表所有机型。 |
+| [Pixel Tablet 平板模拟器，Android 15 / API 35](docs/verification.md#android-on-usb) | **测试表单位于前台时通过。** 读回 `Saved: Native 67aa78fc` 和 `Saves: 1`。这不是平板真机。 |
+| [Windows Server 2025 Datacenter x64，构建 26100](https://github.com/xiaokillua/device-ui-mcp/actions/runs/46893354388/job/143503078756) | **通过。** 原生 x64 程序和驱动在 WinForms 表单填写、保存，并读回 `Saved: Native ce2888db` 和 `Saves: 1`。这是 Server 桌面，不是 Windows 11 x64。 |
 | [iPhone 17 模拟器，iOS 26.5](https://github.com/xiaokillua/device-ui-mcp/actions/runs/46876839145/job/143445143742) | **通过。** MCP 在 UIKit 输入框填入 `Native cdfb0210`，点击一次 Save，再从界面读回 `Saved: Native cdfb0210` 和 `Saves: 1`。授权前和锁定后的点击均被拒绝。这是模拟器，不是 iPhone 真机。 |
+| iPad (A16) 模拟器 | **未验证保存成功。** [ARM64 环境，iPadOS 26.5](https://github.com/xiaokillua/device-ui-mcp/actions/runs/46893320673/job/143502963132) 读到了 `Ready` 和 `Saves: 0`，但填写操作未收到确认（`outcome_unknown`）。测试没有重复输入，也没有点击保存。[另一次 Intel 测试](https://github.com/xiaokillua/device-ui-mcp/actions/runs/46899311088/job/143524216916) 达到时限，没有验证保存。 |
 | [Windows 11 Enterprise ARM64，构建 26200](https://github.com/xiaokillua/device-ui-mcp/actions/runs/46876553707/job/143444175467) | **在填写前被阻止。** 驱动找到 WinForms 窗口，但无法确认它位于前台。MCP 返回 `app_not_focused`。这台运行器没有验证成功填写、点击保存或读回结果。 |
+| [Windows 11 ARM64，以仿真方式运行 x64 程序、驱动和表单](https://github.com/xiaokillua/device-ui-mcp/actions/runs/46893354388/job/143503079408) | **在填写前被阻止。** x64 进程成功启动，但未通过同一项窗口前台检查，未验证保存。 |
 
-**本轮未测：** Windows 11 x64、本地交互式 Windows 11 桌面、Android 真机、iPhone/iPad 真机和 iPad 模拟器。其他平台见[设备兼容表](docs/compatibility.md)。
+**仍未验证：** x64 硬件上的 Windows 11、本地交互式 Windows 11 桌面，以及 [iPhone、iPad 真机](docs/apple-device.md)。其他平台见[设备兼容表](docs/compatibility.md)。
 
 ## 实际演示
 

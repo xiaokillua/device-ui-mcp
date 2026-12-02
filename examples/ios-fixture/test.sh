@@ -48,10 +48,13 @@ echo 'WebDriverAgent ready on the selected simulator'
 caps='{"appium:webDriverAgentUrl":"http://127.0.0.1:8100","appium:isHeadless":true}'
 "$appium" --address 127.0.0.1 --port 4723 --default-capabilities "$caps" > "$root/appium.log" 2>&1 &
 server=$!
+ready=false
 for i in {1..30}; do
-  if curl -fsS http://127.0.0.1:4723/status | jq -e '.value.ready == true' >/dev/null; then break; fi
+  if curl -fs --max-time 3 http://127.0.0.1:4723/status | jq -e '.value.ready == true' >/dev/null; then ready=true; break; fi
+  if ! kill -0 "$server" 2>/dev/null; then break; fi
   sleep 1
 done
+if [[ "$ready" != true ]]; then echo 'Appium did not become ready; form test not started.' >&2; tail -40 "$root/appium.log"; exit 1; fi
 export DEVICE_UI_NATIVE=ios NATIVE_CLI="$root/device-ui-mcp"
 go build -o "$NATIVE_CLI" ./cmd/device-ui-mcp
 if ! go test ./internal/protocol -run '^TestHostedNativeForm$' -v -count=1 -timeout 4m; then
