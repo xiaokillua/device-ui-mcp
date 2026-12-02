@@ -12,6 +12,7 @@ These checks use MCP over stdio against a native test app. A pass requires readi
 
 | Environment | Observed result |
 | --- | --- |
+| [Physical iPhone over USB, iOS 26.6.1](docs/verification.md#iphone-on-usb) | **Save not verified.** MCP read `Ready` and `Saves: 0`; text entry was accepted. The foreground check then failed. No Save click was sent to the phone. |
 | [Physical iPad over USB, iPadOS 27.2.1](docs/verification.md#ipad-on-usb) | **Passed.** Started at `Saves: 0`, entered `Native 869ab322`, clicked Save once and read back both `Saved: Native 869ab322` and `Saves: 1` from the app. |
 | [Physical Android phone over USB, Android 11 / API 30, ARM64](docs/verification.md#android-on-usb) | **Passed.** Read back `Saved: Native 49e320f7` and `Saves: 1`. A separate run rejected references to recycled controls after refresh. One phone tested, not all Android devices. |
 | [Pixel Tablet emulator, Android 15 / API 35](docs/verification.md#android-on-usb) | **Passed with the fixture in the foreground.** Read back `Saved: Native 67aa78fc` and `Saves: 1`. This was not a physical tablet. |
@@ -21,7 +22,7 @@ These checks use MCP over stdio against a native test app. A pass requires readi
 | [Windows 11 Enterprise ARM64, build 26200](https://github.com/xiaokillua/device-ui-mcp/actions/runs/46876553707/job/143444175467) | **Blocked before typing.** The driver found the WinForms window but could not confirm foreground focus. MCP returned `app_not_focused`. No fill, save click or read-back was verified on this runner. |
 | [Windows 11 ARM64, x64 CLI/driver/fixture under emulation](https://github.com/xiaokillua/device-ui-mcp/actions/runs/46893354388/job/143503079408) | **Blocked before typing** at the same foreground check. The x64 processes ran, but no save was verified. |
 
-**Still unverified:** Windows 11 on x64 hardware, a locally operated Windows 11 desktop, and [physical iPhones](docs/apple-device.md). See [device compatibility](docs/compatibility.md) for other platforms.
+**Still unverified:** Windows 11 on x64 hardware, a locally operated Windows 11 desktop, and a complete save/read-back on a physical iPhone. See [device compatibility](docs/compatibility.md) for other platforms.
 
 ## See It In Action
 
