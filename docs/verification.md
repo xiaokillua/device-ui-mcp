@@ -53,6 +53,8 @@ macOS-to-Ubuntu private TLS also passed with the synthetic device and real macOS
 
 ## Builds And Client Checks
 
+The [Verification workflow](https://github.com/xiaokillua/device-ui-mcp/actions/workflows/ci.yml) builds the CLI, initializes a new demo profile and runs the documented doctor command on Windows, macOS and Ubuntu. It checks discovery of all 12 tools and readiness of the synthetic device. This does not exercise the native GUI on those runners.
+
 The CLI was cross-built for macOS, Linux, and Windows on both amd64 and arm64. A cross-build does not validate the system's UI backend. Desktop GUI runs used macOS Apple Silicon and Ubuntu ARM64 X11. Android additionally ran on an API 35 emulator. No Windows desktop, full Xcode/iOS Simulator, or physical Android or iPhone was available for this check. See the [compatibility matrix](compatibility.md).
 
 - In v0.1.0-alpha.1, Codex CLI App Server listed the synthetic device, found the unique Save button, and was denied before a grant. After a one-minute local grant it filled the Record field, clicked Save and verified the saved label. A click after locking the device was denied again.
