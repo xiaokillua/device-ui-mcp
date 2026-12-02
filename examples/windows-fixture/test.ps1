@@ -14,7 +14,8 @@ $env:NATIVE_CLI = Join-Path $root 'device-ui-mcp.exe'
 go build -o $env:NATIVE_CLI ./cmd/device-ui-mcp
 $fixture = Join-Path $root 'DeviceUiRecords.exe'
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-& $compiler /nologo /target:winexe "/out:$fixture" /reference:System.Windows.Forms.dll examples/windows-fixture/Records.cs
+$source = Join-Path $PSScriptRoot 'Records.cs'
+& $compiler /nologo /target:winexe "/out:$fixture" /reference:System.Windows.Forms.dll $source
 $form = Start-Process $fixture -PassThru
 try {
     $env:DEVICE_UI_NATIVE = 'desktop'
