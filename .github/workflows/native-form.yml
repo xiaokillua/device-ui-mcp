@@ -57,7 +57,7 @@ jobs:
   apple:
     if: contains(fromJSON('["both","iphone","ipad"]'), inputs.platform)
     name: ${{ inputs.platform == 'ipad' && 'iPad simulator' || 'iPhone simulator' }}
-    runs-on: macos-26
+    runs-on: ${{ inputs.platform == 'ipad' && 'macos-26-intel' || 'macos-26' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5

@@ -22,7 +22,7 @@ trap cleanup EXIT
 xcrun simctl boot "$NATIVE_UDID"
 xcrun simctl bootstatus "$NATIVE_UDID" -b
 sdk=$(xcrun --sdk iphonesimulator --show-sdk-path)
-xcrun --sdk iphonesimulator clang -target arm64-apple-ios18.0-simulator -isysroot "$sdk" \
+xcrun --sdk iphonesimulator clang -target "$(uname -m)-apple-ios18.0-simulator" -isysroot "$sdk" \
   -fobjc-arc -framework UIKit -framework Foundation examples/ios-fixture/main.m -o "$root/Records.app/Records"
 cp examples/ios-fixture/Info.plist "$root/Records.app/Info.plist"
 codesign --force --sign - "$root/Records.app"
