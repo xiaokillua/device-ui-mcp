@@ -77,7 +77,14 @@ The CLI was cross-built for macOS, Linux, and Windows on both amd64 and arm64. A
 
 ### iPhone on USB
 
-On 2026-12-03, MCP opened the signed Records app on a physical iPhone running iOS 26.6.1 and matched `Ready` and `Saves: 0`. The driver accepted `Native 7c9b5a50` for the Record field. Before the click, the foreground guard returned `stale_ref`. A follow-up check identified the active bundle as SpringBoard, not Records. Appium logged zero element-click requests. The text was not independently read back, and there is no verified post-save label or count. Do not treat this as a successful save or replay the click without checking the live form.
+On 2026-12-03, two attempts on the same physical iPhone (iOS 26.6.1) exercised the signed Records app. During the first attempt, the driver accepted the text but could not confirm that Records was still in the foreground. The guard returned `stale_ref`; a follow-up check identified SpringBoard as active. Appium logged zero element-click requests for that attempt.
+
+After the operator reopened Records, the form showed `Ready`, `Saves: 0` and an empty input. MCP filled the field with `Native 7c9b5a50`. Before sending Save, the test rechecked the zero count and used a read-only Appium query to confirm the exact text in the fixture's Record field. MCP clicked Save and matched both UI labels. Appium logged exactly one element-click request, and MCP refused another click after the control grant was locked.
+
+```text
+observed "Saved: Native 7c9b5a50"
+observed "Saves: 1"
+```
 
 ### iPad on USB
 
@@ -127,6 +134,6 @@ On December 2, 2026, this check passed three consecutive times on an Android 15 
 
 ### Still unverified
 
-Run the record workflow on an unlocked local Windows 11 x64 desktop and the remaining Linux desktop matrix. Investigate the GTK4 toolkit case on a real desktop. Android coverage includes one physical API 30 phone, not physical tablets or foldables. Complete the [physical iPhone check](#iphone-on-usb) with Records in the foreground; the iPad result does not cover it. Run at least one paired test with two physical hosts on the private network. Record OS, device class, driver version and client version without publishing device identifiers.
+Run the record workflow on an unlocked local Windows 11 x64 desktop and the remaining Linux desktop matrix. Investigate the GTK4 toolkit case on a real desktop. Android coverage includes one physical API 30 phone, not physical tablets or foldables. Run at least one paired test with two physical hosts on the private network. Record OS, device class, driver version and client version without publishing device identifiers.
 
 For a reproducible comparison, run the same fixture ten times per mode (structured UI versus screenshot-based interaction) on identical devices and models. Record task success, duration, and screenshots per run. Publish real measurements, local packages with SHA-256 checksums, and the completed compatibility matrix with the first stable release.
