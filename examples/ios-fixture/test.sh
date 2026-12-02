@@ -12,8 +12,10 @@ export NATIVE_UDID
 NATIVE_UDID=$(jq -r .udid <<<"$sim")
 jq '{os,name}' <<<"$sim"
 server=
+wda=
 cleanup() {
   if [[ -n "$server" ]]; then kill "$server" 2>/dev/null || true; fi
+  if [[ -n "$wda" ]]; then kill "$wda" 2>/dev/null || true; fi
   xcrun simctl shutdown "$NATIVE_UDID" || true
 }
 trap cleanup EXIT
@@ -32,7 +34,18 @@ project=$(find "$APPIUM_HOME" -type d -name WebDriverAgent.xcodeproj -print -qui
 test -n "$project"
 xcodebuild -quiet -project "$project" -scheme WebDriverAgentRunner -destination "id=$NATIVE_UDID" \
   -derivedDataPath "$root/wda" build-for-testing CODE_SIGNING_ALLOWED=NO
-caps=$(jq -cn --arg path "$root/wda" '{"appium:derivedDataPath":$path,"appium:usePrebuiltWDA":true}')
+xcodebuild -quiet -project "$project" -scheme WebDriverAgentRunner -destination "id=$NATIVE_UDID" \
+  -parallel-testing-enabled NO -derivedDataPath "$root/wda" test-without-building > "$root/wda.log" 2>&1 &
+wda=$!
+ready=false
+for i in {1..150}; do
+  if curl -fsS --max-time 3 http://127.0.0.1:8100/status 2>/dev/null | jq -e '.value.ready == true' >/dev/null; then ready=true; break; fi
+  if ! kill -0 "$wda" 2>/dev/null; then break; fi
+  sleep 2
+done
+if [[ "$ready" != true ]]; then tail -50 "$root/wda.log"; exit 1; fi
+echo 'WebDriverAgent ready on the selected simulator'
+caps='{"appium:webDriverAgentUrl":"http://127.0.0.1:8100","appium:isHeadless":true}'
 "$appium" --address 127.0.0.1 --port 4723 --default-capabilities "$caps" > "$root/appium.log" 2>&1 &
 server=$!
 for i in {1..30}; do
