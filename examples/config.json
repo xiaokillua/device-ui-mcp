@@ -1,0 +1,33 @@
+{
+  "devices": [
+    {
+      "id": "desktop",
+      "name": "Example desktop",
+      "driver": "desktop",
+      "executable": "/absolute/path/to/agent-desktop",
+      "apps": [
+        {"id": "calculator", "name": "Calculator", "target": "Calculator"}
+      ]
+    },
+    {
+      "id": "android-test",
+      "name": "Android test device",
+      "driver": "android",
+      "endpoint": "http://127.0.0.1:4723",
+      "udid": "emulator-5554",
+      "apps": [
+        {"id": "test-app", "name": "Installed test app", "target": "dev.example.testapp"}
+      ]
+    },
+    {
+      "id": "ipad-test",
+      "name": "iPad test device",
+      "driver": "ios",
+      "endpoint": "http://127.0.0.1:4725",
+      "udid": "00000000-0000-0000-0000-000000000000",
+      "apps": [
+        {"id": "test-app", "name": "Installed test app", "target": "dev.example.testapp"}
+      ]
+    }
+  ]
+}

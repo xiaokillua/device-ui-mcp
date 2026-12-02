@@ -1,0 +1,6 @@
+<resources>
+    <item type="id" name="record"/>
+    <item type="id" name="save"/>
+    <item type="id" name="refresh"/>
+    <item type="id" name="status"/>
+</resources>

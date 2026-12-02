@@ -1,0 +1,104 @@
+# Device UI MCP
+
+**[Connection guide (English)](docs/connect.md)** · [中文连接教程](docs/connect.zh-CN.md) · [中文版 README](README.zh-CN.md) · [Compatibility](docs/compatibility.md) · [Security](SECURITY.md)
+
+Let an MCP client read and act on structured interface elements across approved desktop and mobile apps. One local MCP connection can address the current computer, USB-connected test devices, and separately paired devices on a private network.
+
+**Developer preview:** [Download v0.1.0-alpha.1](https://github.com/xiaokillua/device-ui-mcp/releases/tag/v0.1.0-alpha.1) or build from source. Try the synthetic form before allowing access to a real app. Windows native UI and physical Android/iOS devices are not yet verified.
+
+## See It In Action
+
+![macOS test window: Device UI MCP reads the Record field, enters Release checklist, saves it, and verifies the saved label.](docs/assets/device-ui-demo.gif)
+
+This recording uses a real macOS test window. Device UI MCP finds the Save button, fills Record by name, clicks Save, and verifies the result with `wait_for`. Screenshots were captured separately for the demo. See the [exact tool calls](#workflow).
+
+<details>
+<summary>View the verified result as a still image</summary>
+
+![The test window shows Saved: Release checklist after MCP verifies the result.](docs/assets/device-ui-result.png)
+
+</details>
+
+## Quick Start
+
+Choose the binary for **the computer that runs your agent** from the preview release, check its SHA-256, and name it `device-ui-mcp` (Windows: `device-ui-mcp.exe`). See [installation and expected results](docs/connect.md#1-verify-the-local-connection). Alternatively, install from this source checkout with Go 1.26.11 or later: `go install ./cmd/device-ui-mcp`. With the executable on PATH:
+
+```sh
+device-ui-mcp init --demo
+device-ui-mcp doctor --device demo
+```
+
+Use the absolute executable path in client settings if the agent does not inherit your terminal's PATH. Start with the synthetic Test Records app; it has no device effects and needs no platform driver.
+
+```sh
+codex mcp add device-ui -- device-ui-mcp serve
+claude mcp add --transport stdio device-ui -- device-ui-mcp serve
+openclaw mcp add device-ui --command device-ui-mcp --arg serve
+openclaw mcp doctor device-ui --probe
+```
+
+For Hermes, add the following to your Hermes `config.yaml`. For per-client checks, alternate profiles, and troubleshooting, use the [English connection guide](docs/connect.md).
+
+```yaml
+mcp_servers:
+  device-ui:
+    command: /absolute/path/to/device-ui-mcp
+    args: ["serve"]
+```
+
+Restart or reload the client. Ask it to call `list_devices` and use `find_element` to locate the `Save` button in app `records` on device `demo`. To try editing, run this in your own terminal, then ask the agent to fill and save a test record using the [workflow below](#workflow).
+
+```sh
+device-ui-mcp grant --device demo --app records --control --minutes 10
+```
+
+The default client, `local`, is shared: Codex, Claude Code, Hermes, OpenClaw and any other local MCP client using the same OS account and profile can use this grant for its device, app and duration. Paired clients have separate IDs.
+
+## Native Devices
+
+`init` prints the config path. To select a separate profile, set `DEVICE_UI_MCP_HOME` to an absolute directory before running both the CLI and the MCP client. Copy the applicable entry from [example configuration](examples/config.json). Put only apps you intend the agent to read into the config. Restart the MCP server after changing it.
+
+- **macOS, Windows, Linux:** install the pinned [agent-desktop](https://github.com/vercel-labs/agent-desktop) 1.4.0 binary from its distribution package, set its absolute path, and use the exact app name from `agent-desktop list-apps`. Run in the unlocked, logged-in desktop session. On macOS, approve Accessibility permission for the driver. Linux needs AT-SPI and an identifiable active X11 or Wayland session.
+- **Android:** install the Android SDK Platform Tools and [UiAutomator2](https://github.com/appium/appium-uiautomator2-driver). Confirm USB debugging on the phone and set the explicit UDID shown by ADB. Keep Appium on `127.0.0.1`; do not enable its insecure features.
+- **iPhone, iPad:** run [Appium XCUITest](https://appium.github.io/appium-xcuitest-driver/latest/) on a Mac with full Xcode. For real devices, complete device trust, Developer Mode, and WebDriverAgent signing first. Configure device-specific WDA settings in the local Appium service; use independent local ports for simultaneous test devices.
+
+Start Appium on loopback, for example `appium --address 127.0.0.1 --port 4723`. The mobile driver opens a test session the first time `open_app` is called under a control lease. Have the test app already installed. Device UI MCP does not distribute platform drivers or SDKs.
+
+## Private Network Pairing
+
+Use computers you control on a private VPN or trusted private network. Configure firewall rules to allow the controller only. The following IP is an example. On the device computer:
+
+```sh
+device-ui-mcp invite --bind 100.64.1.30:7463 --device desktop
+device-ui-mcp host --bind 100.64.1.30:7463
+```
+
+Read the certificate fingerprint from the device owner or another independent trusted channel. On the controller, enter the verified fingerprint, then paste the one-time invite at the masked prompt:
+
+```sh
+device-ui-mcp pair --fingerprint VERIFIED_SHA256
+device-ui-mcp doctor --paired --device desktop
+```
+
+The Keychain, Windows Credential Manager or Linux Secret Service stores the device key. In the client, use the same local `stdio` configuration. It lists paired devices as well as locally configured ones. To permit control, use the printed client ID on the **device computer**:
+
+`device-ui-mcp grant --device desktop --app calculator --client CLIENT_ID --control --minutes 10`
+
+`device-ui-mcp lock --device desktop` pauses device access and invalidates active grants. Run `device-ui-mcp unlock --device desktop` locally to resume reads and issue fresh grants. To cut off one paired client completely, run `device-ui-mcp revoke --client CLIENT_ID`. To end all remote connections, stop `host`. See the [security model](SECURITY.md) for the trust boundary.
+
+## Workflow
+
+When the exact label and role are known, call the tools below. The agent does not need to request a screenshot or a snapshot first.
+
+| MCP tool | Example arguments for Test Records |
+| --- | --- |
+| `find_element` | `{"device_id":"demo","app_id":"records","role":"button","label":"Save"}` |
+| `set_element_text` | `{"device_id":"demo","app_id":"records","role":"textfield","label":"Record","text":"Release checklist"}` |
+| `click_element` | `{"device_id":"demo","app_id":"records","role":"button","label":"Save"}` |
+| `wait_for` | `{"device_id":"demo","app_id":"records","label":"Saved: Release checklist"}` |
+
+The write tools require a control grant. Labels and roles are case-sensitive and come from the app's accessibility data. Multiple exact matches return candidates without acting. If a tool returns `accepted: true`, use `wait_for` to check that the app reached the expected state.
+
+Use `list_devices`, `list_apps`, and `snapshot` when the app or its controls are unfamiliar. For a reference-based action, pass the latest `snapshot_id` and `ref` to `click`, `set_text`, or `scroll`. `screenshot` is a separate, macOS-only window capture tool that requires a `--screenshot` lease.
+
+For tests and release gates, see [Verification](docs/verification.md).
