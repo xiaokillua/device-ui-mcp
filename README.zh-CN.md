@@ -6,6 +6,8 @@
 
 **公开测试版：**[下载 v0.1.0-beta.1](https://github.com/xiaokillua/device-ui-mcp/releases/tag/v0.1.0-beta.1)，也可以从源码安装。先试用[免驱动演示](#首次连接)，再决定是否授权真实应用。下载文件附 SHA-256 校验值，没有发布者签名。
 
+如果这个工具对你有帮助，欢迎[在 Ko-fi 一次性赞助项目维护](https://ko-fi.com/templatepilotco/?hidefeed=true&widget=true&embed=true)。
+
 ## 原生表单实测
 
 MCP 在 Windows 11 x64、Android 手机、iPhone 和 iPad 真机的测试表单上完成了填写、保存和读回，保存次数均从 0 变为 1。[Apple 芯片 Mac 与 Ubuntu X11/GTK3 的测试表单](docs/verification.md)也验证了文字读回。这些结果针对实际测过的设备和应用，不代表同系统的所有应用。

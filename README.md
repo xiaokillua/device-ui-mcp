@@ -6,6 +6,8 @@ Let an MCP client read and act on structured interface elements across approved 
 
 **Public beta:** [Download v0.1.0-beta.1](https://github.com/xiaokillua/device-ui-mcp/releases/tag/v0.1.0-beta.1) or build from source. Start with the [driver-free demo](#quick-start) before granting access to a real app. Binaries include SHA-256 checksums, not publisher signatures.
 
+If Device UI MCP helps your workflow, you can [make a one-time contribution to its maintenance](https://ko-fi.com/templatepilotco/?hidefeed=true&widget=true&embed=true).
+
 ## Native Form Checks
 
 MCP has filled, saved and read back a native test form on Windows 11 x64, an Android phone, an iPhone and an iPad. Each recorded exactly one save. The [macOS Apple Silicon and Ubuntu X11/GTK3 fixtures](docs/verification.md) also verified text read-back. These are results for specific devices and apps, not a guarantee for every app on those systems.
