@@ -1,6 +1,6 @@
 # Device UI MCP
 
-**[Connection guide (English)](docs/connect.md)** · [中文连接教程](docs/connect.zh-CN.md) · [中文版 README](README.zh-CN.md) · [Compatibility](docs/compatibility.md) · [Security](SECURITY.md)
+**[Connection guide (English)](https://github.com/xiaokillua/device-ui-mcp/blob/main/docs/connect.md)** · [中文连接教程](https://github.com/xiaokillua/device-ui-mcp/blob/main/docs/connect.zh-CN.md) · [中文版 README](README.zh-CN.md) · [Compatibility](docs/compatibility.md) · [Security](SECURITY.md)
 
 Let an MCP client read and act on structured interface elements across approved desktop and mobile apps. One local MCP connection can address the current computer, USB-connected test devices, and separately paired devices on a private network.
 

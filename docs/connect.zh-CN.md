@@ -47,6 +47,8 @@ Agent 找不到命令时，将可执行文件改成完整路径。Windows 使用
 
 以上完整流程已通过 Codex App Server 验证。Hermes 实际发现 12 个工具；Claude Code 和 OpenClaw 各自将演示设备结果返回给本地测试模型。客户端接通不代表所有真机都已验证。[查看 macOS 实录](../README.zh-CN.md#实际演示)或[分平台验证情况](compatibility.md)。
 
+如果 Device UI MCP 帮到了你，可以在 [Ko-fi 提供一次性赞助](https://ko-fi.com/templatepilotco/?hidefeed=true&widget=true&embed=true)，支持项目维护。
+
 ## 2. 接入电脑和 USB 设备
 
 `grant` 默认使用 `--client local`。同一系统账号、同一配置目录下的 Codex、Claude Code、Hermes、OpenClaw 和其他本地 Agent 共用该设备、应用和有效期内的控制或截图授权，不按 Agent 或对话区分。独立配置目录可防误用；需要真正的权限隔离时，用不同系统账号。远程配对客户端则按各自的客户端 ID 授权。
