@@ -55,6 +55,8 @@ Restart or reload the client. Ask it to run `list_devices` and find the `Save` b
 
 The full sequence was verified through Codex App Server. Hermes discovered all 12 tools; Claude Code and OpenClaw each returned the synthetic device to a local test model. This is not a claim of native device coverage. See the [macOS recording](../README.md#see-it-in-action) and [platform matrix](compatibility.md).
 
+If Device UI MCP is useful to you, you can [make a one-time Ko-fi contribution to its maintenance](https://ko-fi.com/templatepilotco/?hidefeed=true&widget=true&embed=true).
+
 ## 2. Connect a Desktop or USB Device
 
 `grant` defaults to `--client local`: every local agent using the same OS account and profile shares both control and screenshot grants for the specified app, device and time. This includes Codex, Claude Code, Hermes and OpenClaw; it is not an identity per agent or chat. Separate profiles avoid accidental sharing; use separate OS accounts for an actual trust boundary. A paired client needs its own client-ID grant.
