@@ -55,7 +55,7 @@ Restart or reload the client. Ask it to run `list_devices` and find the `Save` b
 
 The full sequence was verified through Codex App Server. Hermes discovered all 12 tools; Claude Code and OpenClaw each returned the synthetic device to a local test model. This is not a claim of native device coverage. See the [macOS recording](../README.md#see-it-in-action) and [platform matrix](compatibility.md).
 
-If Device UI MCP is useful to you, you can [make a one-time Ko-fi contribution to its maintenance](https://ko-fi.com/templatepilotco/?hidefeed=true&widget=true&embed=true).
+If Device UI MCP is useful to you, you can [support its maintenance on Ko-fi](https://ko-fi.com/templatepilotco/?hidefeed=true&widget=true&embed=true). Select **One time** for a single contribution.
 
 ## 2. Connect a Desktop or USB Device
 
